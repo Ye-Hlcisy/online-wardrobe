@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="{{ colors.bg }}">
+<title>线上衣橱</title>
+<link rel="manifest" href="/static/manifest.json">
+<link rel="stylesheet" href="/static/main.css">
+</head>
+<body>
+
+<!-- ===== 顶部栏 ===== -->
+<header class="topbar">
+  <span class="logo">线上衣橱</span>
+  <div class="topbar-actions">
+    <button class="tbtn" id="searchToggle" onclick="toggleSearch()" title="搜索">搜索</button>
+    <span class="user-tag">{{ user.username }}</span>
+    <button class="tbtn" onclick="openSettings()">设置</button>
+    <button class="tbtn" onclick="logout()">登出</button>
+  </div>
+</header>
+
+<!-- ===== 搜索 + 筛选（可折叠） ===== -->
+<div class="search-row" id="searchRow">
+  <input type="text" id="searchInput" placeholder="搜索名称或品牌..." oninput="loadItems()">
+  <select id="catFilter" onchange="loadItems()">
+    <option value="全部">全部类别</option>
+    {% for c in categories %}<option value="{{c}}">{{c}}</option>{% endfor %}
+  </select>
+  <select id="seaFilter" onchange="loadItems()">
+    <option value="全部">全部季节</option>
+    {% for s in seasons %}<option value="{{s}}">{{s}}</option>{% endfor %}
+  </select>
+</div>
+
+<!-- ===== 主体：左侧栏 + 内容 ===== -->
+<div class="layout">
+
+  <!-- 桌面端侧边栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="side-card">
+      <div class="side-title">统计概览</div>
+      <div class="stat-mini" id="stat-mini">
+        <div class="sm-item"><span class="sm-num" id="sm-total">0</span>件衣物</div>
+        <div class="sm-item"><span class="sm-num" id="sm-cats">0</span>个类别</div>
+      </div>
+    </div>
+    <div class="side-card">
+      <div class="side-title">收藏</div>
+      <div class="fav-mini" id="fav-mini"><span class="sm-num" id="sm-favs">0</span>件</div>
+      <div class="fav-preview" id="fav-preview"></div>
+    </div>
+    <div class="side-card">
+      <div class="side-title">快捷操作</div>
+      <button class="side-btn pri" onclick="openItemModal()">添加衣物</button>
+      <button class="side-btn" onclick="switchTab('ai')">AI 穿搭</button>
+    </div>
+  </aside>
+
+  <!-- 主内容 -->
+  <main class="main">
+
+    <!-- Tab: 衣橱 -->
+    <section class="panel" id="panel-wardrobe">
+      <div class="act-bar">
+        <button class="btn pri" onclick="openItemModal()">添加衣物</button>
+        <button class="btn" id="batchBtn" onclick="batchDeleteBtn()">批量管理</button>
+        <span id="batchActions" style="display:none">
+          <button class="btn dan" onclick="confirmBatchDelete()">确认删除</button>
+          <button class="btn" onclick="batchDeleteBtn()">取消</button>
+        </span>
+        <span class="item-count" id="itemCount"></span>
+      </div>
+      <div class="grid" id="clothingGrid"></div>
+    </section>
+
+    <!-- Tab: 收藏 -->
+    <section class="panel hidden" id="panel-fav">
+      <div class="grid" id="favGrid"></div>
+    </section>
+
+    <!-- Tab: AI 穿搭 -->
+    <section class="panel hidden" id="panel-ai">
+      {% if has_langchain %}
+      <div class="weather-card" id="weatherCard">
+        <div class="weather-row">
+          <input id="cityInput" placeholder="城市" value="北京" style="width:90px;flex:none">
+          <button class="btn" onclick="fetchWeather()">查询天气</button>
+          <span class="weather-info" id="weatherInfo">点击查询天气</span>
+        </div>
+      </div>
+      <div class="ai-card">
+        <textarea id="aiPrompt" rows="2" placeholder="描述你的场景或需求..."></textarea>
+        <div class="ai-row">
+          <select id="styleSel">
+            <option value="不限">不限风格</option>
+            <option value="通勤">通勤</option><option value="休闲">休闲</option>
+            <option value="温柔约会">温柔约会</option>
+            <option value="运动">运动</option><option value="商务">商务</option>
+          </select>
+          <button class="btn pri" onclick="getOutfitSuggest()">生成穿搭</button>
+        </div>
+        <div class="ai-result" id="aiOutResult"></div>
+      </div>
+      <div class="ai-card">
+        <h4>AI 对话</h4>
+        <div class="chat-box" id="chatBox"></div>
+        <div class="chat-row">
+          <input id="chatInput" placeholder="向穿搭顾问提问...">
+          <button class="btn pri" onclick="sendChat()">发送</button>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty">未安装 langchain，AI 功能不可用</div>
+      {% endif %}
+    </section>
+
+    <!-- Tab: 统计 -->
+    <section class="panel hidden" id="panel-stats">
+      <div class="stats-cards" id="statsBox"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===== 底部导航（移动端） ===== -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="bn-btn active" data-tab="wardrobe" onclick="switchTab('wardrobe')">
+    <span class="bn-icon">W</span><span class="bn-label">衣橱</span>
+  </button>
+  <button class="bn-btn" data-tab="fav" onclick="switchTab('fav')">
+    <span class="bn-icon">S</span><span class="bn-label">收藏</span>
+  </button>
+  <button class="bn-btn" data-tab="ai" onclick="switchTab('ai')">
+    <span class="bn-icon">A</span><span class="bn-label">AI</span>
+  </button>
+  <button class="bn-btn" data-tab="stats" onclick="switchTab('stats')">
+    <span class="bn-icon">T</span><span class="bn-label">统计</span>
+  </button>
+</nav>
+
+<!-- ===== 弹窗 ===== -->
+<div class="overlay hidden" id="itemOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3 id="modalTitle">新增衣物</h3>
+    <input type="hidden" id="editId">
+    <label>名称</label>
+    <input id="itemName" placeholder="例如白色T恤">
+    <label>品牌</label>
+    <input id="itemBrand" list="brandList" placeholder="品牌" onfocus="loadBrandHistory()">
+    <datalist id="brandList"></datalist>
+    <div id="brand-suggestions" class="brand-suggestions"></div>
+    <div class="form-row">
+      <div><label>类别</label><select id="itemCat">{% for c in categories %}<option value="{{c}}">{{c}}</option>{% endfor %}</select></div>
+      <div><label>季节</label><select id="itemSea">{% for s in seasons %}<option value="{{s}}">{{s}}</option>{% endfor %}</select></div>
+    </div>
+    <label>图片</label>
+    <div class="img-row">
+      <label class="up-btn">选择照片<input type="file" accept="image/*" id="imgFile" hidden></label>
+      <input id="imgUrl" placeholder="或粘贴图片网址">
+    </div>
+    <div id="imgPreviewWrap" class="preview-wrap hidden"><img id="imgPreview"></div>
+    <div class="modal-btns">
+      <button class="btn-can" onclick="closeModal()">取消</button>
+      <button class="btn pri" onclick="saveItem()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="setOverlay" onclick="if(event.target===this)closeSettingModal()">
+  <div class="modal">
+    <h3>系统设置</h3>
+    <label>主题</label>
+    <select id="themeSel">{% for t in themes %}<option value="{{t}}">{{t}}</option>{% endfor %}</select>
+    <button class="btn pri full" onclick="saveTheme()">应用主题</button>
+    <hr>
+    <h4>AI 配置（管理员）</h4>
+    <input id="apiBase" placeholder="API 地址">
+    <input id="apiKey" placeholder="API Key" type="password">
+    <input id="apiModel" placeholder="模型名称">
+    <button class="btn pri full" onclick="saveAIConfig()">保存</button>
+    <hr>
+    <div class="modal-btns">
+      <button class="btn" onclick="exportData()">导出</button>
+      <button class="btn" onclick="openImport()">导入</button>
+    </div>
+    <input type="file" id="importFile" accept=".json" hidden>
+    <button class="btn-can full" style="margin-top:10px" onclick="closeSettingModal()">关闭</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/main.js"></script>
+<script>
+const COLORS = {{colors|tojson}};
+applyTheme(COLORS);
+</script>
+</body>
+</html>

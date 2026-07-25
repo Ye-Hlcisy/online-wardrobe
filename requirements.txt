@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+jinja2
+python-multipart
+requests
+Pillow
+langchain-openai
+langchain-core
+langchain-community
+faiss-cpu

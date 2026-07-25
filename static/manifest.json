@@ -1,0 +1,15 @@
+{
+  "name": "线上衣橱",
+  "short_name": "衣橱",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F0E6",
+  "theme_color": "#8BA87B",
+  "icons": [
+    {
+      "src": "/static/icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

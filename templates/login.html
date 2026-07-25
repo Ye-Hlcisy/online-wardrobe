@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="{{ colors.bg }}">
+    <title>线上衣橱 - 登录</title>
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --bg:{{ colors.bg }};--card:{{ colors.card }};--accent:{{ colors.accent }};
+            --accent2:{{ colors.accent2 }};--text:{{ colors.text }};--sub:{{ colors.sub }};
+            --line:{{ colors.line }};--danger:{{ colors.danger }};--success:{{ colors.success }};
+            --sunlight:{{ colors.sunlight }};--sky:{{ colors.sky }};
+            --safe-bottom:env(safe-area-inset-bottom,0px);
+        }
+        html{height:100%}
+        body{
+            font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+            min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+            padding:24px;padding-bottom:calc(24px + var(--safe-bottom));
+            background:
+                radial-gradient(ellipse at 30% 90%, var(--sunlight) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 10%, var(--sky) 0%, transparent 50%),
+                var(--bg);
+            -webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;
+        }
+        /* 装饰云朵 */
+        .cloud{position:fixed;font-size:50px;opacity:.12;pointer-events:none}
+        .cloud.c1{top:8%;left:10%;animation:drift 18s ease-in-out infinite}
+        .cloud.c2{top:15%;right:8%;font-size:35px;animation:drift 22s ease-in-out infinite reverse}
+        .cloud.c3{bottom:12%;left:50%;font-size:45px;animation:drift 25s ease-in-out infinite}
+        @keyframes drift{
+            0%,100%{transform:translateX(0) translateY(0)}
+            25%{transform:translateX(15px) translateY(-10px)}
+            50%{transform:translateX(-10px) translateY(-20px)}
+            75%{transform:translateX(-20px) translateY(-5px)}
+        }
+        /* 主卡片 */
+        .logo-wrapper{position:relative;margin-bottom:4px}
+        .logo-char{
+            font-size:72px;display:block;text-align:center;
+            animation:hop 2.5s ease-in-out infinite;
+        }
+        @keyframes hop{0%,100%{transform:translateY(0)}15%{transform:translateY(-18px)}30%{transform:translateY(0)}}
+        .logo-shadow{
+            width:60px;height:8px;background:rgba(0,0,0,.08);border-radius:50%;
+            margin:4px auto 12px;animation:shadowPulse 2.5s ease-in-out infinite;
+        }
+        @keyframes shadowPulse{0%,100%{transform:scaleX(1);opacity:.6}15%{transform:scaleX(.6);opacity:.2}30%{transform:scaleX(1);opacity:.6}}
+        h1{font-size:22px;font-weight:800;color:var(--accent2);text-align:center;margin-bottom:2px;letter-spacing:.5px}
+        .sub{font-size:13px;color:var(--sub);text-align:center;margin-bottom:28px}
+        .card{
+            background:var(--card);border:2px solid var(--line);border-radius:22px;
+            padding:28px 26px;width:100%;max-width:370px;
+            box-shadow:0 8px 32px rgba(0,0,0,.05);
+        }
+        label{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:6px;margin-top:16px;letter-spacing:.3px}
+        label:first-of-type{margin-top:0}
+        input{
+            width:100%;padding:13px 16px;border:2px solid var(--line);border-radius:14px;
+            font-size:16px;background:var(--bg);color:var(--text);outline:none;
+            transition:all .25s;-webkit-appearance:none;
+        }
+        input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(139,168,123,.1)}
+        .error{color:var(--danger);font-size:12px;margin-top:8px;min-height:20px;font-weight:600}
+        .btn{
+            width:100%;padding:14px;border:none;border-radius:16px;font-size:15px;
+            font-weight:700;cursor:pointer;margin-top:8px;transition:all .25s;
+            letter-spacing:.5px;
+        }
+        .btn:active{transform:scale(.97)}
+        .btn-primary{
+            background:var(--accent);color:#fff;margin-top:18px;
+            box-shadow:0 6px 20px rgba(139,168,123,.3);
+        }
+        .btn-primary:hover{background:var(--accent2);box-shadow:0 8px 28px rgba(139,168,123,.4);transform:translateY(-1px)}
+        .btn-outline{background:transparent;color:var(--accent2);border:2px solid var(--line)}
+        .btn-outline:hover{border-color:var(--accent);background:var(--bg)}
+        .hint{
+            font-size:11px;color:var(--sub);text-align:center;margin-top:28px;
+            line-height:2;background:var(--card);border-radius:16px;padding:14px 20px;
+            border:1px solid var(--line);
+        }
+        .leaves{text-align:center;margin-top:20px;font-size:18px;opacity:.25;letter-spacing:8px}
+        .toast{
+            position:fixed;top:24px;left:50%;transform:translateX(-50%);
+            background:var(--text);color:#fff;padding:11px 26px;border-radius:24px;
+            font-size:13px;font-weight:600;z-index:999;opacity:0;
+            transition:opacity .3s;box-shadow:0 4px 16px rgba(0,0,0,.15);
+        }
+        .toast.show{opacity:1}
+    </style>
+</head>
+<body>
+    <div class="logo-wrapper">
+        <span class="logo-char">W</span>
+        <div class="logo-shadow"></div>
+    </div>
+    <h1>线上衣橱</h1>
+    <p class="sub">你的私人穿搭管家</p>
+
+    <div class="card" id="login-card">
+        <label>用户名</label>
+        <input type="text" id="l-user" placeholder="输入用户名" value="admin" autocomplete="username" autocorrect="off" autocapitalize="none">
+        <label>密码</label>
+        <input type="password" id="l-pass" placeholder="输入密码" value="admin123" autocomplete="current-password">
+        <div class="error" id="l-err"></div>
+        <button class="btn btn-primary" onclick="doLogin()">进入衣橱</button>
+        <button class="btn btn-outline" onclick="showReg()">创建新账号</button>
+    </div>
+
+    <div class="card" id="reg-card" style="display:none">
+        <label>用户名</label>
+        <input type="text" id="r-user" placeholder="设置用户名" autocomplete="off" autocorrect="off" autocapitalize="none">
+        <label>密码</label>
+        <input type="password" id="r-pass" placeholder="设置密码（至少4位）" autocomplete="new-password">
+        <div class="error" id="r-err"></div>
+        <button class="btn btn-primary" onclick="doReg()">注册</button>
+        <button class="btn btn-outline" onclick="showLogin()">← 返回登录</button>
+    </div>
+
+    <p class="hint">默认账号: admin / admin123<br>首次使用建议修改密码</p>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        function showReg(){document.getElementById('login-card').style.display='none';document.getElementById('reg-card').style.display='block';document.getElementById('l-err').textContent=''}
+        function showLogin(){document.getElementById('reg-card').style.display='none';document.getElementById('login-card').style.display='block';document.getElementById('r-err').textContent=''}
+        function toast(m){const t=document.getElementById('toast');t.textContent=m;t.className='toast show';clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',2200)}
+        async function doLogin(){
+            const u=document.getElementById('l-user').value.trim();
+            const p=document.getElementById('l-pass').value.trim();
+            if(!u||!p){document.getElementById('l-err').textContent='请输入用户名和密码';return}
+            const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+            const d=await r.json();
+            if(r.ok){location.href='/'}else{document.getElementById('l-err').textContent=d.error||'登录失败'}
+        }
+        async function doReg(){
+            const u=document.getElementById('r-user').value.trim();
+            const p=document.getElementById('r-pass').value.trim();
+            if(!u||!p){document.getElementById('r-err').textContent='请输入用户名和密码';return}
+            if(p.length<4){document.getElementById('r-err').textContent='密码至少4位';return}
+            const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+            const d=await r.json();
+            if(r.ok){toast('注册成功，请登录');showLogin()}else{document.getElementById('r-err').textContent=d.error||'注册失败'}
+        }
+        document.getElementById('l-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()})
+        document.getElementById('r-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doReg()})
+    </script>
+</body>
+</html>

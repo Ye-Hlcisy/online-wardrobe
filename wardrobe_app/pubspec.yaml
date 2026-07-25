@@ -1,0 +1,37 @@
+name: wardrobe_app
+description: 衣橱管家 - AI 驱动的线上衣橱管理 App
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.5.1
+  go_router: ^14.2.0
+  drift: ^2.19.0
+  sqlite3_flutter_libs: ^0.5.24
+  path_provider: ^2.1.3
+  image_picker: ^1.1.2
+  http: ^1.2.1
+  speech_to_text: ^6.6.2
+  connectivity_plus: ^6.0.3
+  shared_preferences: ^2.2.3
+  crypto: ^3.0.3
+  uuid: ^4.4.0
+  intl: ^0.19.0
+  path: ^1.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  drift_dev: ^2.19.0
+  build_runner: ^2.4.9
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
